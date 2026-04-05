@@ -6,6 +6,7 @@ export interface DictionaryEntry {
   partOfSpeech: string;
   exampleBalti?: string;
   exampleEnglish?: string;
+  confidenceScore?: number;
 }
 
 export const baltiDictionary: DictionaryEntry[] = [

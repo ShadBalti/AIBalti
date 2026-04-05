@@ -49,6 +49,8 @@ export default function DictionaryApp() {
           model: 'gemini-3-flash-preview',
           contents: `Provide a dictionary definition for the word "${query}" in the context of the Balti language (a Tibetic language spoken in Gilgit-Baltistan and Kargil). If the word is English, provide its Balti translation. If the word is Balti (in Roman or Arabic script), provide its English translation.
           
+          Also provide a confidenceScore between 1 and 100 indicating how certain you are of this translation.
+          
           Return the response in JSON format matching this schema:
           {
             "baltiArabic": "The word in Balti Arabic/Persian script",
@@ -56,10 +58,11 @@ export default function DictionaryApp() {
             "english": "The English meaning",
             "partOfSpeech": "noun, verb, adjective, etc.",
             "exampleBalti": "An example sentence in Balti (Roman or Arabic)",
-            "exampleEnglish": "The English translation of the example sentence"
+            "exampleEnglish": "The English translation of the example sentence",
+            "confidenceScore": 95
           }
           
-          If the word is completely unrecognized or invalid, return an empty object or best guess.`,
+          If the word is completely unrecognized or invalid, return an empty object or best guess with a low confidence score.`,
           config: {
             responseMimeType: 'application/json',
             responseSchema: {
@@ -71,8 +74,9 @@ export default function DictionaryApp() {
                 partOfSpeech: { type: Type.STRING },
                 exampleBalti: { type: Type.STRING },
                 exampleEnglish: { type: Type.STRING },
+                confidenceScore: { type: Type.NUMBER },
               },
-              required: ['baltiArabic', 'baltiRoman', 'english', 'partOfSpeech'],
+              required: ['baltiArabic', 'baltiRoman', 'english', 'partOfSpeech', 'confidenceScore'],
             },
           },
         });
@@ -167,6 +171,20 @@ export default function DictionaryApp() {
                 <Info className="w-4 h-4" />
                 AI Generated Result
               </div>
+              
+              {aiFallbackResult.confidenceScore !== undefined && aiFallbackResult.confidenceScore < 70 && (
+                <div className="bg-amber-50 text-amber-800 p-4 rounded-xl flex items-start gap-3 border border-amber-200">
+                  <Info className="w-5 h-5 shrink-0 mt-0.5 text-amber-600" />
+                  <div>
+                    <p className="font-semibold">Low Confidence Translation</p>
+                    <p className="text-sm mt-1">
+                      The AI is not entirely certain about this translation (Confidence: {aiFallbackResult.confidenceScore}%). 
+                      Please verify with a native speaker or other resources.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <DictionaryCard entry={aiFallbackResult} query={query} />
             </div>
           )}
